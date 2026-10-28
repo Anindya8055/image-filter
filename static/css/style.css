@@ -1,0 +1,422 @@
+/* ==========================================================================
+   Image Filter Studio — FastClippingPath.com brand theme
+   Primary:   #007cba   (brand blue)
+   Deep blue: #1c4a91
+   Light bg:  #f5fbfd / #d6efff
+   Accent:    #f0ad4e   (orange)
+   ========================================================================== */
+
+:root {
+    --fcp-primary: #007cba;
+    --fcp-primary-dark: #006395;
+    --fcp-deep: #1c4a91;
+    --fcp-bg: #f5fbfd;
+    --fcp-bg-soft: #d6efff;
+    --fcp-accent: #f0ad4e;
+    --fcp-text: #333;
+    --fcp-radius: 14px;
+    --fcp-shadow: 0 6px 24px rgba(28, 74, 145, 0.10);
+}
+
+body {
+    background: var(--fcp-bg);
+    color: var(--fcp-text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Brand-colored Bootstrap primary */
+.btn-primary.ifs-btn {
+    --bs-btn-bg: var(--fcp-primary);
+    --bs-btn-border-color: var(--fcp-primary);
+    --bs-btn-hover-bg: var(--fcp-deep);
+    --bs-btn-hover-border-color: var(--fcp-deep);
+    --bs-btn-active-bg: var(--fcp-deep);
+    --bs-btn-active-border-color: var(--fcp-deep);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.btn-primary.ifs-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 124, 186, 0.35);
+}
+.btn-outline-primary.ifs-btn {
+    --bs-btn-color: var(--fcp-primary);
+    --bs-btn-border-color: var(--fcp-primary);
+    --bs-btn-hover-bg: var(--fcp-primary);
+    --bs-btn-hover-border-color: var(--fcp-primary);
+}
+
+/* Visible, WCAG-friendly focus states everywhere */
+.ifs-app :focus-visible {
+    outline: 3px solid var(--fcp-primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+/* ------------------------------ Headings ------------------------------ */
+.ifs-title {
+    color: var(--fcp-deep);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.ifs-subtitle {
+    color: #5b6b7b;
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+/* ------------------------------ Dropzone ------------------------------ */
+.ifs-dropzone {
+    max-width: 720px;
+    background: #fff;
+    border: 2px dashed rgba(0, 124, 186, 0.45);
+    border-radius: var(--fcp-radius);
+    box-shadow: var(--fcp-shadow);
+    padding: 3.5rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    animation: ifs-fade-in 0.4s ease both;
+}
+.ifs-dropzone:hover {
+    border-color: var(--fcp-primary);
+    background: #fdfeff;
+}
+.ifs-dropzone.is-dragover {
+    border-color: var(--fcp-primary);
+    background: var(--fcp-bg-soft);
+    transform: scale(1.01);
+}
+.ifs-dropzone.is-busy {
+    pointer-events: none;
+    opacity: 0.6;
+}
+.ifs-upload-icon {
+    color: var(--fcp-primary);
+}
+.ifs-dropzone h2 {
+    color: var(--fcp-deep);
+}
+.ifs-formats .badge {
+    background: var(--fcp-bg-soft);
+    color: var(--fcp-deep);
+    font-weight: 600;
+    margin: 0 0.2rem;
+    padding: 0.45em 0.7em;
+}
+
+/* ------------------------------ Editor panels ------------------------------ */
+.ifs-panel {
+    background: #fff;
+    border-radius: var(--fcp-radius);
+    box-shadow: var(--fcp-shadow);
+    overflow: hidden;
+    animation: ifs-fade-in 0.35s ease both;
+}
+.ifs-panel-header {
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    color: var(--fcp-deep);
+    background: linear-gradient(180deg, #ffffff, var(--fcp-bg));
+    border-bottom: 1px solid #eaeaea;
+}
+
+/* Zoom/pan viewport. Checkerboard backing shows transparency honestly. */
+.ifs-canvas {
+    position: relative;
+    height: min(62vh, 640px);
+    min-height: 280px;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+    background-color: #edf2f6;
+    background-image:
+        linear-gradient(45deg, #e2e9ef 25%, transparent 25%, transparent 75%, #e2e9ef 75%),
+        linear-gradient(45deg, #e2e9ef 25%, transparent 25%, transparent 75%, #e2e9ef 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 10px 10px;
+}
+.ifs-canvas.is-panning { cursor: grabbing; }
+.ifs-canvas img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    max-width: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.ifs-canvas img.is-loaded { opacity: 1; }
+
+/* Skeleton shimmer while the preview image loads */
+.ifs-skeleton {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #e9eef3 25%, #f6f9fb 50%, #e9eef3 75%);
+    background-size: 200% 100%;
+    animation: ifs-shimmer 1.2s linear infinite;
+}
+.ifs-canvas.is-ready .ifs-skeleton {
+    display: none;
+}
+
+/* ------------------------------ Filmstrip (batch) ------------------------------ */
+.ifs-filmstrip {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.5rem;
+    background: #fff;
+    border-radius: var(--fcp-radius);
+    box-shadow: var(--fcp-shadow);
+    scrollbar-width: thin;
+}
+.ifs-film-thumb {
+    flex: 0 0 auto;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--fcp-bg);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.ifs-film-thumb:hover { transform: translateY(-1px); }
+.ifs-film-thumb.active { border-color: var(--fcp-primary); }
+.ifs-film-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* ------------------------------ Compare slider ------------------------------ */
+.ifs-compare-layer {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 50%;
+    overflow: hidden;
+    pointer-events: none;
+}
+.ifs-compare-layer img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    max-width: none;
+    opacity: 1 !important;   /* overrides the .ifs-canvas img fade-in gate */
+    transition: none;
+}
+.ifs-compare-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 3px;
+    margin-left: -1.5px;
+    background: #fff;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.45);
+    cursor: ew-resize;
+    z-index: 5;
+    touch-action: none;
+}
+.ifs-compare-grip {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--fcp-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+#compare-btn[aria-pressed="true"] {
+    background: var(--fcp-primary);
+    border-color: var(--fcp-primary);
+    color: #fff;
+}
+
+/* ------------------------------ Sidebar (Filters / Adjust / Export) ------ */
+.ifs-preview-sticky {
+    position: sticky;
+    top: 0.5rem;
+}
+.ifs-sidebar-tabs {
+    padding: 0.5rem 0.75rem 0;
+    background: linear-gradient(180deg, #ffffff, var(--fcp-bg));
+    border-bottom: 1px solid #eaeaea;
+}
+.ifs-sidebar-tabs .nav-link {
+    color: var(--fcp-deep);
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    padding: 0.45rem 0.9rem;
+}
+.ifs-sidebar-tabs .nav-link:hover { border-bottom-color: var(--fcp-bg-soft); }
+.ifs-sidebar-tabs .nav-link.active {
+    color: var(--fcp-primary);
+    background: transparent;
+    border-bottom-color: var(--fcp-primary);
+}
+.ifs-sidebar-content {
+    padding: 0.9rem;
+    /* The sidebar scrolls on its own so the photo never leaves the screen. */
+    max-height: calc(100vh - 8.5rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+/* ------------------------------ Filter bar ------------------------------ */
+.ifs-filter-tabs {
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    padding-bottom: 2px;
+}
+.ifs-filter-tabs .nav-link {
+    color: var(--fcp-deep);
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: var(--fcp-bg);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.ifs-filter-tabs .nav-link:hover { background: var(--fcp-bg-soft); }
+.ifs-filter-tabs .nav-link.active {
+    background: var(--fcp-primary);
+    color: #fff;
+}
+.ifs-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+    gap: 0.6rem;
+    padding: 0.35rem 2px 0.5rem;
+}
+.ifs-filter-card {
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: var(--fcp-bg);
+    padding: 4px 4px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ifs-filter-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 124, 186, 0.25);
+}
+.ifs-filter-card.active {
+    border-color: var(--fcp-primary);
+    background: var(--fcp-bg-soft);
+}
+.ifs-filter-card img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 7px;
+    background: #e2e9ef;
+    display: block;
+}
+.ifs-filter-card .ifs-filter-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--fcp-deep);
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ------------------------------ Adjustment panel ------------------------------ */
+.ifs-adjust-group-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--fcp-primary);
+    margin-bottom: 0.5rem;
+}
+.ifs-slider-row {
+    margin-bottom: 0.55rem;
+}
+.ifs-slider-row .ifs-slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.8rem;
+}
+.ifs-slider-row label {
+    font-weight: 600;
+    color: var(--fcp-text);
+    cursor: pointer;
+}
+.ifs-slider-row .ifs-slider-value {
+    font-variant-numeric: tabular-nums;
+    color: #5b6b7b;
+    font-size: 0.75rem;
+}
+.ifs-slider-row .ifs-slider-value.is-changed {
+    color: var(--fcp-primary);
+    font-weight: 700;
+}
+.ifs-slider-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--fcp-primary);
+    height: 1.1rem;
+}
+
+/* ------------------------------ Toast ------------------------------ */
+#app-toast.text-bg-danger { background-color: #b02a37 !important; color: #fff; }
+#app-toast.text-bg-success { background-color: #14764f !important; color: #fff; }
+
+/* ------------------------------ Animations ------------------------------ */
+@keyframes ifs-fade-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes ifs-shimmer {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ifs-dropzone, .ifs-panel, .ifs-canvas img { animation: none; transition: none; }
+}
+
+/* ------------------------------ Responsive ------------------------------ */
+@media (max-width: 991.98px) {
+    /* When the layout stacks, the preview COLUMN becomes sticky: its
+       containing block is the full-height row, so the photo stays pinned
+       at the top of the screen while the controls scroll underneath. */
+    .ifs-preview-col {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: var(--fcp-bg);
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+    .ifs-preview-sticky { position: static; }
+    .ifs-canvas { height: 38vh; min-height: 220px; }
+    .ifs-sidebar-content { max-height: none; overflow-y: visible; }
+}
+@media (max-width: 575.98px) {
+    .ifs-dropzone { padding: 2.25rem 1rem; }
+    .ifs-title { font-size: 1.6rem; }
+    .ifs-canvas { height: 34vh; min-height: 200px; }
+}

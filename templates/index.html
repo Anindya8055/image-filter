@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- SEO -->
+    <title>Free Online Image Filter Tool – Instagram-Style Photo Filters | Fast Clipping Path</title>
+    <meta name="description" content="Apply beautiful Instagram-style photo filters online for free. Upload JPG, PNG, WEBP, GIF or TIFF images and instantly preview 40+ filters with real-time adjustments.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://fastclippingpath.com/image-filter/">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Free Online Image Filter Tool – Fast Clipping Path">
+    <meta property="og:description" content="Upload a photo and instantly apply beautiful Instagram-style filters. Free, fast and private.">
+    <meta property="og:url" content="https://fastclippingpath.com/image-filter/">
+    <meta property="og:image" content="https://fastclippingpath.com/image-filter/static/images/og-image.png">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Online Image Filter Tool – Fast Clipping Path">
+    <meta name="twitter:description" content="Apply beautiful photo filters to your images online. Free and instant.">
+
+    <!-- Schema.org -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Image Filter Studio",
+        "url": "https://fastclippingpath.com/image-filter/",
+        "applicationCategory": "PhotographyApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Free online image filter tool with Instagram-style photo filters and manual adjustments.",
+        "publisher": { "@type": "Organization", "name": "Fast Clipping Path", "url": "https://fastclippingpath.com" }
+    }
+    </script>
+
+    <!-- Favicon (inline, no extra request) -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23007cba'/%3E%3Cstop offset='1' stop-color='%231c4a91'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7' fill='url(%23g)'/%3E%3Ccircle cx='13' cy='13' r='5' fill='%23f0ad4e'/%3E%3Cpath d='M6 26l7-9 5 6 4-4 4 7z' fill='%23d6efff'/%3E%3C/svg%3E">
+
+    <!-- Performance: connect to the CDN early -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+
+    {% set min = '' if config.DEBUG else '.min' %}
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style' ~ min ~ '.css') }}">
+</head>
+<body>
+
+<main class="ifs-app container-xxl py-4" id="app">
+
+    <!-- ================= Upload stage ================= -->
+    <section id="upload-stage" aria-label="Upload an image">
+        <div class="text-center mb-4">
+            <h1 class="ifs-title">Image Filter Studio</h1>
+            <p class="ifs-subtitle">Upload a photo and instantly apply beautiful, Instagram-style filters — free.</p>
+        </div>
+
+        <div id="dropzone" class="ifs-dropzone mx-auto" role="button" tabindex="0"
+             aria-label="Drag an image here, or press Enter to browse files">
+            <div class="ifs-dropzone-inner">
+                <svg class="ifs-upload-icon" width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <h2 class="h4 mt-3 mb-1">Drag &amp; drop your image here</h2>
+                <p class="text-muted mb-3">or</p>
+                <button type="button" id="browse-btn" class="btn btn-primary btn-lg px-4 ifs-btn">
+                    Browse Image
+                </button>
+                <p class="ifs-formats mt-4 mb-0">
+                    <span class="badge">JPG</span><span class="badge">PNG</span><span class="badge">WEBP</span>
+                    <span class="badge">BMP</span><span class="badge">GIF</span><span class="badge">TIFF</span>
+                </p>
+                <p class="text-muted small mt-2 mb-0">Maximum file size: 25 MB &middot; up to 10 images for batch editing</p>
+            </div>
+            <input type="file" id="file-input" class="visually-hidden" multiple
+                   accept=".jpg,.jpeg,.png,.webp,.bmp,.gif,.tif,.tiff,image/jpeg,image/png,image/webp,image/bmp,image/gif,image/tiff"
+                   aria-label="Choose one or more image files (up to 10)">
+        </div>
+    </section>
+
+    <!-- ================= Editor stage ================= -->
+    <section id="editor-stage" class="d-none" aria-label="Image editor">
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" id="new-image-btn" class="btn btn-outline-primary btn-sm ifs-btn">
+                    &larr; New image
+                </button>
+                <span id="image-meta" class="text-muted small"></span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" id="compare-btn" class="btn btn-outline-primary btn-sm ifs-btn"
+                        aria-pressed="false" title="Drag the divider to compare before and after">
+                    Before / After
+                </button>
+                <div class="btn-group" role="group" aria-label="Zoom controls">
+                    <button type="button" id="zoom-out-btn" class="btn btn-outline-secondary btn-sm" aria-label="Zoom out">&minus;</button>
+                    <button type="button" id="zoom-fit-btn" class="btn btn-outline-secondary btn-sm">Fit</button>
+                    <button type="button" id="zoom-100-btn" class="btn btn-outline-secondary btn-sm">100%</button>
+                    <button type="button" id="zoom-in-btn" class="btn btn-outline-secondary btn-sm" aria-label="Zoom in">+</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filmstrip (batch mode: shows all uploaded images) -->
+        <div id="filmstrip" class="ifs-filmstrip d-none mb-3" role="listbox" aria-label="Uploaded images"></div>
+
+        <div class="row g-3">
+            <!-- Preview (stays visible while editing) -->
+            <div class="col-12 col-lg-8 ifs-preview-col">
+                <div class="ifs-preview-sticky">
+                    <div class="ifs-panel">
+                        <div class="ifs-panel-header">
+                            Preview
+                            <span id="preview-spinner" class="spinner-border spinner-border-sm text-primary d-none ms-2" role="status" aria-label="Processing"></span>
+                        </div>
+                        <div class="ifs-canvas" id="preview-canvas" aria-label="Image preview. Drag to pan, scroll to zoom.">
+                            <div class="ifs-skeleton" aria-hidden="true"></div>
+                            <img id="preview-img" alt="Filtered image preview" draggable="false">
+                            <div id="compare-layer" class="ifs-compare-layer d-none" aria-hidden="true">
+                                <img id="compare-img" alt="" draggable="false">
+                            </div>
+                            <div id="compare-handle" class="ifs-compare-handle d-none" role="slider"
+                                 tabindex="0" aria-label="Before and after comparison divider"
+                                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                                <span class="ifs-compare-grip" aria-hidden="true">&#8596;</span>
+                            </div>
+                        </div>
+                        <p class="text-muted small text-center py-2 mb-0">
+                            Scroll to zoom &middot; drag to pan &middot; Before / After shows the original.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar: Filters / Adjust / Export -->
+            <div class="col-12 col-lg-4">
+                <div class="ifs-panel ifs-sidebar">
+                    <ul class="nav nav-tabs ifs-sidebar-tabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="tab-filters" data-bs-toggle="tab"
+                                    data-bs-target="#pane-filters" type="button" role="tab"
+                                    aria-controls="pane-filters" aria-selected="true">Filters</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-adjust" data-bs-toggle="tab"
+                                    data-bs-target="#pane-adjust" type="button" role="tab"
+                                    aria-controls="pane-adjust" aria-selected="false">Adjust</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-export" data-bs-toggle="tab"
+                                    data-bs-target="#pane-export" type="button" role="tab"
+                                    aria-controls="pane-export" aria-selected="false">Export</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content ifs-sidebar-content">
+                        <!-- Filters -->
+                        <div class="tab-pane fade show active" id="pane-filters" role="tabpanel" aria-labelledby="tab-filters">
+                            <ul id="filter-tabs" class="nav nav-pills ifs-filter-tabs mb-2" role="tablist"></ul>
+                            <div id="filter-cards" class="ifs-filter-grid" role="listbox" aria-label="Filter previews"></div>
+                            <hr class="my-3">
+                            <button type="button" id="import-lut-btn" class="btn btn-outline-primary btn-sm ifs-btn w-100">
+                                Import LUT (.cube)
+                            </button>
+                            <input type="file" id="lut-input" class="visually-hidden" accept=".cube"
+                                   aria-label="Import a .cube LUT file">
+                            <p class="text-muted small mt-2 mb-0 text-center">
+                                Imported LUTs appear under &ldquo;My LUTs&rdquo;.
+                            </p>
+                        </div>
+
+                        <!-- Adjust -->
+                        <div class="tab-pane fade" id="pane-adjust" role="tabpanel" aria-labelledby="tab-adjust">
+                            <div class="d-flex justify-content-end mb-2">
+                                <button type="button" id="reset-adjust-btn" class="btn btn-outline-primary btn-sm ifs-btn">
+                                    Reset All
+                                </button>
+                            </div>
+                            <div id="adjust-groups"></div>
+                        </div>
+
+                        <!-- Export -->
+                        <div class="tab-pane fade" id="pane-export" role="tabpanel" aria-labelledby="tab-export">
+                            <label for="export-name" class="form-label small fw-semibold">File name</label>
+                            <input type="text" id="export-name" class="form-control form-control-sm mb-3"
+                                   value="filtered-image" maxlength="60" autocomplete="off"
+                                   aria-describedby="export-name-help">
+                            <div id="export-name-help" class="visually-hidden">Name for the downloaded file, without extension</div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label for="export-format" class="form-label small fw-semibold">Format</label>
+                                    <select id="export-format" class="form-select form-select-sm">
+                                        <option value="png" selected>PNG</option>
+                                        <option value="jpg">JPG</option>
+                                        <option value="webp">WEBP</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label for="export-quality" class="form-label small fw-semibold">Quality</label>
+                                    <select id="export-quality" class="form-select form-select-sm" disabled>
+                                        <option value="100" selected>100%</option>
+                                        <option value="90">90%</option>
+                                        <option value="80">80%</option>
+                                        <option value="70">70%</option>
+                                        <option value="50">50%</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="button" id="download-btn" class="btn btn-primary w-100 ifs-btn">
+                                <span id="download-btn-label">Download</span>
+                            </button>
+                            <button type="button" id="batch-download-btn" class="btn btn-outline-primary w-100 ifs-btn mt-2 d-none">
+                                <span id="batch-btn-label">Download all as ZIP</span>
+                            </button>
+                            <p class="text-muted small mt-2 mb-0">
+                                Exports at full resolution with your filter and adjustments applied.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Toast for errors / notices -->
+    <div class="position-fixed bottom-0 start-50 translate-middle-x p-3" style="z-index: 1080">
+        <div id="app-toast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="app-toast-body"></div>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/app' ~ min ~ '.js') }}" defer></script>
+</body>
+</html>

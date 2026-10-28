@@ -1,0 +1,35 @@
+# systemd unit for Image Filter Studio.
+#
+# Install:
+#   sudo cp deploy/image-filter.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now image-filter
+#
+# Logs:  journalctl -u image-filter -f
+
+[Unit]
+Description=Image Filter Studio (Gunicorn)
+After=network.target
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/image-filter
+Environment="FLASK_ENV=production"
+Environment="SECRET_KEY=change-me-to-a-long-random-string"
+Environment="FILE_TTL_SECONDS=3600"
+ExecStart=/var/www/image-filter/venv/bin/gunicorn -c deploy/gunicorn_config.py app:app
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=always
+RestartSec=3
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/www/image-filter/static/uploads /var/www/image-filter/static/outputs
+
+[Install]
+WantedBy=multi-user.target

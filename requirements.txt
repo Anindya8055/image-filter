@@ -1,0 +1,7 @@
+Flask>=3.0
+Pillow>=10.4
+numpy>=2.0
+opencv-python-headless>=4.8
+gunicorn>=23.0
+rcssmin>=1.1
+rjsmin>=1.2

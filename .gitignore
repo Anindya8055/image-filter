@@ -1,0 +1,25 @@
+
+# --- added for GitHub push ---
+node_modules/
+.next/
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.safetensors
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.bin
+*.h5
+*.pkl
+weights/
+models/
+.claude/
+*.log
+.DS_Store
