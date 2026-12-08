@@ -1,5 +1,8 @@
 # Image Filter Studio
 
+![Image Filter Studio](docs/cover.jpg)
+
+
 A production-ready online image filter tool for **FastClippingPath.com**.
 Upload a photo and instantly apply beautiful, Instagram-style filters with
 real-time manual adjustments — no header/footer, designed to be embedded
