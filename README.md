@@ -8,6 +8,16 @@ Upload a photo and instantly apply beautiful, Instagram-style filters with
 real-time manual adjustments — no header/footer, designed to be embedded
 inside the existing website.
 
+## Screenshots
+
+**Upload a photo**
+
+![Upload a photo](docs/screenshots/upload.jpg)
+
+**Filters, adjustments and export**
+
+![Filters, adjustments and export](docs/screenshots/editor.jpg)
+
 ## Tech stack
 
 | Layer            | Technology                          |
